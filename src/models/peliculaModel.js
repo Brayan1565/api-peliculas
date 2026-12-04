@@ -31,9 +31,9 @@ const PeliculaModel = {
     },
 
     async eliminar(id) {
-        const [resultado] = await pool.query('DELETE FROM Peliculas WHERE id = ?', [id])
+        const [resultado] = await pool.query('DELETE FROM peliculas WHERE id = ?', [id])
         return resultado.affectedRows
     }
- }
+}
 
- module.exports = PeliculaModel
+module.exports = PeliculaModel

@@ -3,3 +3,5 @@ node_modules/
 
 # Archivos de configuracion privada (claves, contrasenas)
 .env
+
+*_Peliculas.txt

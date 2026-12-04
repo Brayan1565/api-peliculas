@@ -1,33 +1,32 @@
 const PeliculaModel = require('../models/peliculaModel')
 
 const PeliculaController = {
-    //GET
     async listar(req, res) {
         try {
             const peliculas = await PeliculaModel.obtenerTodos()
             res.json(peliculas)
         } catch (error) {
+            console.error(error)
             res.status(500).json({ mensaje: 'Error obteniendo las peliculas.' })
         }
     },
 
-    // GET :id
     async obtener(req, res) {
         try {
             const id = parseInt(req.params.id)
-            const peliculas = await PeliculaModel.obtenerPorId(id)
+            const pelicula = await PeliculaModel.obtenerPorId(id)
 
-            if (!peliculas) {
+            if (!pelicula) {
                 return res.status(404).json({ mensaje: 'Pelicula no encontrada.' })
             }
 
-            res.json(peliculas)
+            res.json(pelicula)
         } catch (error) {
+            console.error(error)
             res.status(500).json({ mensaje: 'Error obteniendo la pelicula.' })
         }
     },
 
-    //POST
     async crear(req, res) {
         try {
             const { titulo, director, anio, genero, duracion } = req.body
@@ -46,11 +45,11 @@ const PeliculaController = {
 
             res.status(201).json(nuevaPelicula)
         } catch (error) {
+            console.error(error)
             res.status(500).json({ mensaje: 'Error al crear la pelicula.' })
         }
     },
 
-    //PUT
     async actualizar(req, res) {
         try {
             const id = parseInt(req.params.id)
@@ -60,39 +59,65 @@ const PeliculaController = {
                 return res.status(400).json({ mensaje: 'El titulo, director, año, genero y duracion son obligatorios.' })
             }
 
-            const datos = { titulo, director, anio: parseInt(anio), genero, duracion: duracion ? parseInt(duracion) : null }
+            const datos = { titulo, director, anio: parseInt(anio), genero, duracion: parseInt(duracion) }
             const filasAfectadas = await PeliculaModel.actualizar(id, datos)
 
             if (filasAfectadas === 0) {
-                return res.statu(404).json({ mensaje: 'La pelicula que estas intentando actualizar no existe!' })
+                return res.status(404).json({ mensaje: 'La pelicula que estas intentando actualizar no existe!' })
             }
 
             res.json({ id, ...datos })
-
-
         } catch (error) {
+            console.error(error)
             res.status(500).json({ mensaje: 'Error al actualizar la pelicula.' })
         }
     },
 
-    //DELETE :id
+    async actualizarParcial(req, res) {
+        try {
+            const id = parseInt(req.params.id)
+            const actual = await PeliculaModel.obtenerPorId(id)
+
+            if (!actual) {
+                return res.status(404).json({ mensaje: 'La pelicula que estas intentando modificar no existe!' })
+            }
+
+            const { titulo, director, anio, genero, duracion } = req.body
+
+            const datos = {
+                titulo: titulo !== undefined ? titulo : actual.titulo,
+                director: director !== undefined ? director : actual.director,
+                anio: anio !== undefined ? parseInt(anio) : actual.anio,
+                genero: genero !== undefined ? genero : actual.genero,
+                duracion: duracion !== undefined ? parseInt(duracion) : actual.duracion
+            }
+
+            await PeliculaModel.actualizar(id, datos)
+
+            res.json({ id, ...datos })
+        } catch (error) {
+            console.error(error)
+            res.status(500).json({ mensaje: 'Error al modificar la pelicula.' })
+        }
+    },
+
     async eliminar(req, res) {
         try {
             const id = parseInt(req.params.id)
-            const peliculas = await PeliculaModel.obtenerPorId(id)
+            const pelicula = await PeliculaModel.obtenerPorId(id)
 
-            if (!peliculas) {
-                return res.status(404).json({ mensaje: 'La pelicula que es estas intentando eliminar no fue encontrada' })
+            if (!pelicula) {
+                return res.status(404).json({ mensaje: 'La pelicula que estas intentando eliminar no existe!' })
             }
 
             await PeliculaModel.eliminar(id)
 
             res.json({
-                mensaje: 'Pelicula eliminado',
-                peliculas
+                mensaje: 'Pelicula eliminada',
+                pelicula
             })
-
         } catch (error) {
+            console.error(error)
             res.status(500).json({ mensaje: 'Error al intentar eliminar la pelicula.' })
         }
     }
